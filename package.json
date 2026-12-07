@@ -4,12 +4,12 @@
     "express": "^4.19.2",
     "express-session": "^1.18.0"
   },
-  "description": "Tekton \u2014 describe it. Tekton builds it. Describe a small web app in plain words; your own Gemini key builds it. Lifetime access for a one-time $29.",
+  "description": "Omnia \u2014 describe it. Omnia builds it. Describe a small web app in plain words; your own Gemini key builds it. Lifetime access for a one-time $29.",
   "engines": {
     "node": ">=22.5.0"
   },
   "main": "server.js",
-  "name": "tekton",
+  "name": "omnia",
   "scripts": {
     "start": "node server.js"
   },

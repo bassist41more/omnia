@@ -1,10 +1,9 @@
-# Tekton
+# Omnia
 
-**Describe it. Tekton builds it.**
+**Describe it. Omnia builds it.**
 
-Tekton (Greek τέκτων — "builder, master craftsman," the root inside
-"technology" and "architect") is a personal app builder anyone can use:
-describe a small web app in plain words, and Tekton writes the code, shows
+Omnia (Latin for "all things") is a personal app builder anyone can use:
+describe a small web app in plain words, and Omnia writes the code, shows
 it running in a live preview,
 and lets you keep shaping it by chatting ("make the buttons bigger", "add a
 total at the bottom"). Every app is saved to your account and can be
@@ -93,28 +92,28 @@ Studio), and build something.
 
 ## Set up the $29 link (Stripe)
 
-Tekton is its own business, so it sells through **its own Stripe account —
-a separate account named "Tekton"** (not any other business's account).
-Create and activate that account first, in Tekton's name, then:
+Omnia is its own business, so it sells through **its own Stripe account —
+a separate account named "Omnia"** (not any other business's account).
+Create and activate that account first, in Omnia's name, then:
 
-1. In the **Tekton** Stripe Dashboard: *Payment Links → New*. One product —
-   **"Tekton"** — priced **$29.00**, one-time, with the **quantity locked
+1. In the **Omnia** Stripe Dashboard: *Payment Links → New*. One product —
+   **"Omnia"** — priced **$29.00**, one-time, with the **quantity locked
    at 1** (turn off "Let customers adjust quantity").
 2. On the link's **confirmation page** settings, choose "Show a custom
    message" and use exactly this message — it's what buyers see after
    paying, and it carries their access code:
-   *"Thanks for buying Tekton! Your access code is TEKTON29 — enter it in
+   *"Thanks for buying Omnia! Your access code is OMNIA29 — enter it in
    the app after you create your account to unlock building."*
    The code in the message must match `ACCESS_CODE` exactly, so set
-   `ACCESS_CODE=TEKTON29` wherever this app is deployed.
+   `ACCESS_CODE=OMNIA29` wherever this app is deployed.
 3. Copy the payment link URL (`https://buy.stripe.com/…`) into
    `STRIPE_PAYMENT_LINK` and redeploy. The Buy button appears on the
    landing page.
 
 ## Deploy on Render (free tier)
 
-1. **Put the code on GitHub.** Tekton has its own GitHub account too —
-   under that account, create a new repository named **`tekton`** and push
+1. **Put the code on GitHub.** Omnia has its own GitHub account too —
+   under that account, create a new repository named **`omnia`** and push
    this folder to it. (`.env` is git-ignored — never commit it.)
 2. **Create the service.** At [render.com](https://render.com): *New → Web
    Service*, connect the GitHub repo, and set:
@@ -157,5 +156,5 @@ lib/ideas.js         The Idea Wall: the ten starter briefs
 lib/views.js         server-rendered pages (drafting-table design)
 public/css/          stylesheet
 public/js/           Idea Wall + build-status helpers
-data/                tekton.db (created on first boot)
+data/                omnia.db (created on first boot)
 ```

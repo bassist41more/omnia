@@ -1,4 +1,4 @@
-// Tekton — public, deployable edition.
+// Omnia — public, deployable edition.
 // Express + Node's built-in SQLite. Users describe a small web app in plain
 // words; the server calls Google's Gemini API with the USER'S OWN key and
 // saves the result as a project they can preview, refine by chatting, and
@@ -45,7 +45,7 @@ app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || 'tekton-dev-secret',
+    secret: process.env.SESSION_SECRET || 'omnia-dev-secret',
     resave: false,
     saveUninitialized: false,
     cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 24 * 7 },
@@ -340,7 +340,7 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Tekton is running at http://localhost:${PORT}`);
+  console.log(`Omnia is running at http://localhost:${PORT}`);
   console.log(BUY_LINK ? 'Sales: $29 lifetime link is set — the Buy button is live.' : 'Sales: STRIPE_PAYMENT_LINK not set — the Buy button is hidden (see README).');
   console.log(ACCESS_CODE ? 'Access codes: enabled.' : 'Access codes: NOT set — unlocking by code is disabled until ACCESS_CODE is set.');
 });
