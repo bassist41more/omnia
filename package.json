@@ -1,0 +1,1 @@
+{"dependencies":{"bcryptjs":"^2.4.3","express":"^4.19.2","express-session":"^1.18.0"},"description":"App Builder — describe a small web app in plain words; your own Gemini key builds it. Lifetime access for a one-time $29.","engines":{"node":">=22.5.0"},"main":"server.js","name":"app-builder","scripts":{"start":"node server.js"},"version":"1.0.0"}
