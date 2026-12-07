@@ -1,9 +1,11 @@
-# App Builder
+# Tekton
 
-**Sketch it in words. Watch it get built.**
+**Describe it. Tekton builds it.**
 
-A personal app builder anyone can use: describe a small web app in plain
-words, and App Builder writes the code, shows it running in a live preview,
+Tekton (Greek τέκτων — "builder, master craftsman," the root inside
+"technology" and "architect") is a personal app builder anyone can use:
+describe a small web app in plain words, and Tekton writes the code, shows
+it running in a live preview,
 and lets you keep shaping it by chatting ("make the buttons bigger", "add a
 total at the bottom"). Every app is saved to your account and can be
 downloaded as a single `.html` file that opens in any browser.
@@ -91,23 +93,29 @@ Studio), and build something.
 
 ## Set up the $29 link (Stripe)
 
-1. In your Stripe Dashboard: *Payment Links → New*. One product —
-   "App Builder — Lifetime Access" — priced **$29.00**, one-time.
+Tekton is its own business, so it sells through **its own Stripe account —
+a separate account named "Tekton"** (not any other business's account).
+Create and activate that account first, in Tekton's name, then:
+
+1. In the **Tekton** Stripe Dashboard: *Payment Links → New*. One product —
+   **"Tekton"** — priced **$29.00**, one-time, with the **quantity locked
+   at 1** (turn off "Let customers adjust quantity").
 2. On the link's **confirmation page** settings, choose "Show a custom
-   message" and write the message buyers see after paying, including the
-   access code itself, e.g.:
-   *"Thanks! Now go to the App Builder site, register free, and paste this
-   access code on the Unlock page: `YOUR-CODE-HERE`. Keep this code — it's
-   your key."*
-   The code in the message must match `ACCESS_CODE` exactly.
+   message" and use exactly this message — it's what buyers see after
+   paying, and it carries their access code:
+   *"Thanks for buying Tekton! Your access code is TEKTON29 — enter it in
+   the app after you create your account to unlock building."*
+   The code in the message must match `ACCESS_CODE` exactly, so set
+   `ACCESS_CODE=TEKTON29` wherever this app is deployed.
 3. Copy the payment link URL (`https://buy.stripe.com/…`) into
    `STRIPE_PAYMENT_LINK` and redeploy. The Buy button appears on the
    landing page.
 
 ## Deploy on Render (free tier)
 
-1. **Put the code on GitHub.** Create a new repository (e.g. `app-builder`)
-   and push this folder to it. (`.env` is git-ignored — never commit it.)
+1. **Put the code on GitHub.** Tekton has its own GitHub account too —
+   under that account, create a new repository named **`tekton`** and push
+   this folder to it. (`.env` is git-ignored — never commit it.)
 2. **Create the service.** At [render.com](https://render.com): *New → Web
    Service*, connect the GitHub repo, and set:
    - Runtime: **Node**
@@ -149,5 +157,5 @@ lib/ideas.js         The Idea Wall: the ten starter briefs
 lib/views.js         server-rendered pages (drafting-table design)
 public/css/          stylesheet
 public/js/           Idea Wall + build-status helpers
-data/                app-builder.db (created on first boot)
+data/                tekton.db (created on first boot)
 ```
