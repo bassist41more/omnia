@@ -4,11 +4,14 @@
 // saves the result as a project they can preview, refine by chatting, and
 // download as a single .html file.
 //
-// Selling model: lifetime access is a one-time $29, collected through a
-// Stripe Payment Link (env STRIPE_PAYMENT_LINK). Buyers get an access code
-// on Stripe's confirmation page and paste it in to unlock the Build button
-// (env ACCESS_CODE). The owner can also unlock any account by hand in
-// /admin. See README for the honest limits of the access-code approach.
+// Selling model: describing and building apps is FREE — the describe box
+// sits right on the landing page. DEPLOYING a finished app (downloading
+// the file to take it live) is the paid step: a one-time $29, collected
+// through a Stripe Payment Link (env STRIPE_PAYMENT_LINK). Buyers get an
+// access code on Stripe's confirmation page and paste it in to unlock
+// deploying (env ACCESS_CODE). The owner can also unlock any account by
+// hand in /admin. See README for the honest limits of the access-code
+// approach.
 
 const fs = require('fs');
 const path = require('path');
@@ -83,17 +86,24 @@ function requireAdmin(req, res, next) {
   if (!req.session.isAdmin) return res.redirect('/admin/login');
   next();
 }
-// Gate for the Build action itself: account must be unlocked AND carry a key.
+// Gate for building: building is free — the account only needs its own
+// Gemini key (builds run on the user's key, so the owner pays nothing).
 function buildGate(req, res) {
   const user = currentUser(req);
-  if (!user.unlocked) {
-    flash(req, 'Building is locked on your account — enter your access code to turn it on.', 'error');
-    res.redirect('/unlock');
-    return null;
-  }
   if (!user.gemini_api_key) {
     flash(req, 'Add your free Gemini API key in Settings first — builds run on your own key.', 'error');
     res.redirect('/settings');
+    return null;
+  }
+  return user;
+}
+// Gate for deploying (downloading the finished app to take it live):
+// that is the paid step, unlocked by the $29 lifetime access code.
+function deployGate(req, res) {
+  const user = currentUser(req);
+  if (!user.unlocked) {
+    flash(req, 'Your app is built and running in the preview. Deploying it — taking the finished file out to put it live — unlocks with the one-time $29 lifetime access.', 'error');
+    res.redirect('/unlock');
     return null;
   }
   return user;
@@ -127,7 +137,7 @@ app.post('/register', async (req, res) => {
   const hash = await bcrypt.hash(password, 10);
   const info = db.prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)').run(name, email, hash);
   req.session.userId = Number(info.lastInsertRowid);
-  flash(req, 'Welcome to the workshop — your account is ready. Building unlocks with lifetime access.');
+  flash(req, 'Welcome to the workshop — building is free. Add your free Gemini key in Settings and describe away.');
   res.redirect('/build');
 });
 
@@ -146,12 +156,12 @@ app.post('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/'));
 });
 
-// ================= Unlock (the $29 gate) =================
+// ================= Unlock (the $29 gate — for deploying) =================
 app.get('/unlock', requireLogin, (req, res) => {
   const user = currentUser(req);
   if (user.unlocked) {
-    flash(req, 'Your account is already unlocked — happy building.');
-    return res.redirect('/build');
+    flash(req, 'Deploying is already unlocked on your account — happy shipping.');
+    return res.redirect('/projects');
   }
   render(req, res, V.unlockPage, { buyLink: BUY_LINK });
 });
@@ -166,13 +176,29 @@ app.post('/unlock', requireLogin, (req, res) => {
     return res.send(V.unlockPage({ user, buyLink: BUY_LINK, error: "That code didn't take. Check the code on your Stripe confirmation page and try again — or contact the owner if you already paid.", ...viewCtx(req) }));
   }
   db.prepare('UPDATE users SET unlocked = 1 WHERE id = ?').run(user.id);
-  flash(req, 'Building is unlocked on your account — for good. Welcome to the bench.');
+  flash(req, 'Deploying is unlocked on your account — for good. Go ship something.');
+  res.redirect('/projects');
+});
+
+// ================= Landing-page describe box =================
+// The describe form sits on the first page. The prompt rides along in the
+// session so it survives the free register/login hop and lands prefilled
+// on the build bench.
+app.post('/start', (req, res) => {
+  const prompt = String(req.body.prompt || '').trim().slice(0, 4000);
+  if (prompt) req.session.pendingPrompt = prompt;
+  if (!req.session.userId) {
+    flash(req, 'Good brief. Register free (or log in) and it lands on the build bench, ready to go.');
+    return res.redirect('/register');
+  }
   res.redirect('/build');
 });
 
 // ================= Build bench =================
 app.get('/build', requireLogin, (req, res) => {
-  render(req, res, V.buildPage, {});
+  const pending = req.session.pendingPrompt || '';
+  req.session.pendingPrompt = null;
+  render(req, res, V.buildPage, { promptValue: pending });
 });
 
 app.post('/build', requireLogin, async (req, res) => {
@@ -261,9 +287,12 @@ app.get('/projects/:id/preview', requireLogin, (req, res) => {
   res.send(project.html);
 });
 
+// Deploying = downloading the finished app file to take it live.
+// Building and previewing are free; this is the paid step.
 app.get('/projects/:id/download', requireLogin, (req, res) => {
   const project = getOwnedProject(req);
   if (!project) return res.status(404).send('Project not found.');
+  if (!deployGate(req, res)) return;
   const slug = project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'app';
   res.set('Content-Type', 'text/html; charset=utf-8');
   res.set('Content-Disposition', `attachment; filename="${slug}.html"`);

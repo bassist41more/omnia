@@ -15,16 +15,19 @@ platform owner pays nothing for other people's builds.
 
 ## How the money works ($29 lifetime)
 
-Lifetime access costs a **one-time $29** — no subscription. The flow:
+Describing and building apps is **free** — the describe box sits right on
+the landing page. **Deploying** a finished app (downloading the file to
+take it live) is the paid step: a **one-time $29** — no subscription. The
+flow:
 
 1. The landing page's **Buy** button is a **Stripe Payment Link**
    (`STRIPE_PAYMENT_LINK`). The button stays hidden until that variable is
    set, so the site never shows a dead buy button.
 2. In Stripe, set the payment link's **confirmation page** to display the
    access code (see "Set up the $29 link" below).
-3. The buyer registers here (free), pastes the access code on the
-   **Unlock** page, and the Build button turns on for good. The code is the
-   single shared value in `ACCESS_CODE`.
+3. The buyer registers here (free), builds free, then pastes the access
+   code on the **Unlock** page and deploying turns on for good — for every
+   app they build. The code is the single shared value in `ACCESS_CODE`.
 4. If a code ever fails a real buyer, the owner can unlock that account by
    hand in `/admin`.
 
@@ -47,12 +50,15 @@ carries the `unlocked` flag that webhook would set.
   Storefront, Shift-Swap Board, Side-Hustle Ledger, and more). Tapping a
   card loads its full brief into the prompt box.
 - **Accounts** — register/login with bcrypt-hashed passwords and sessions.
-  Anyone can register and look around; building is what's locked.
+  Anyone can register and build free; deploying is what's locked.
 - **The Build bench** — describe an app, watch "Measuring twice, cutting
-  once…", get a running app. Locked accounts see the unlock form instead.
+  once…", get a running app. The only gate is the user's own free Gemini
+  key (builds run on it, so the owner pays nothing for other people's
+  builds).
 - **Projects** — every app saved with its chat thread. Follow-up messages
   rebuild the app with the change applied. Preview runs in a sandboxed
-  frame; rename, delete, and one-file `.html` download included.
+  frame; rename, delete included. Downloading the finished `.html` file —
+  the deploy step — is gated by the $29 lifetime unlock.
 - **Settings** — each user pastes their own Gemini API key and picks a
   model (`gemini-2.5-flash` default, `gemini-2.5-pro`,
   `gemini-2.0-flash`). **Keys are checked against Google's API before they
@@ -71,9 +77,10 @@ cp .env.example .env   # set your own secrets + access code
 npm start              # serves on http://localhost:3000 (or $PORT)
 ```
 
-Register an account, unlock it with your `ACCESS_CODE`, add a free Gemini
-key in Settings (the page walks you through getting one from Google AI
-Studio), and build something.
+Register an account, add a free Gemini key in Settings (the page walks you
+through getting one from Google AI Studio), and build something — free.
+Unlock with your `ACCESS_CODE` only when you want to deploy (download) a
+finished app.
 
 **Demo admin password:** if `ADMIN_PASSWORD` is not set, the admin area at
 `/admin/login` uses the demo password `admin123`. **Set a real
@@ -103,7 +110,7 @@ Create and activate that account first, in Omnia's name, then:
    message" and use exactly this message — it's what buyers see after
    paying, and it carries their access code:
    *"Thanks for buying Omnia! Your access code is OMNIA29 — enter it in
-   the app after you create your account to unlock building."*
+   the app after you create your account to unlock deploying."*
    The code in the message must match `ACCESS_CODE` exactly, so set
    `ACCESS_CODE=OMNIA29` wherever this app is deployed.
 3. Copy the payment link URL (`https://buy.stripe.com/…`) into
